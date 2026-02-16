@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoClimb - Ultimate Version</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #2A9D8F; /* Teal */
+            --primary-dark: #21867a;
+            --accent: #E9C46A; /* Yellow */
+            --dark: #264653; /* Deep Blue */
+            --light: #F4F6F8;
+            --white: #FFFFFF;
+            --gray: #B0B0B0;
+            --danger: #E76F51;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: #e0e5ec;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- Mobile Simulator --- */
+        .app-container {
+            width: 375px;
+            height: 812px;
+            background-color: var(--light);
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Screens --- */
+        .screen {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+            background: var(--light);
+            animation: fadeIn 0.3s ease-in-out;
+            position: relative;
+        }
+        .screen.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Typography & Buttons --- */
+        h1 { font-size: 28px; color: var(--dark); margin-bottom: 10px; }
+        h2 { font-size: 20px; color: var(--dark); font-weight: 700; }
+        h3 { font-size: 16px; color: var(--dark); font-weight: 600; }
+        p { color: #666; font-size: 14px; line-height: 1.5; }
+
+        .btn {
+            width: 100%; padding: 15px; border-radius: 12px; border: none;
+            font-weight: 600; font-size: 16px; cursor: pointer; transition: 0.2s;
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:active { background-color: var(--primary-dark); transform: scale(0.98); }
+        
+        /* Yellow Button */
+        .btn-yellow {
+            background-color: var(--accent);
+            color: var(--dark);
+            font-weight: 800;
+            box-shadow: 0 4px 15px rgba(233, 196, 106, 0.4);
+        }
+        .btn-yellow:active { transform: scale(0.98); background-color: #dcb659; }
+
+        /* --- Screen 1: Auth --- */
+        #auth-screen {
+            justify-content: center; align-items: center; text-align: center; padding: 20px;
+            background: linear-gradient(135deg, var(--light) 0%, #e0f2f1 100%);
+        }
+        .logo-area {
+            width: 80px; height: 80px; background: var(--primary); border-radius: 20px;
+            display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+            color: white; font-size: 32px;
+        }
+        .auth-toggle { display: flex; margin-bottom: 20px; background: #e0e0e0; border-radius: 10px; padding: 4px; width: 100%; }
+        .toggle-btn { flex: 1; padding: 8px; border: none; background: transparent; cursor: pointer; border-radius: 8px; color: #666; transition: 0.3s; }
+        
+        .toggle-btn.active {
+            background: var(--primary); 
+            color: white; 
+            box-shadow: 0 4px 10px rgba(42, 157, 143, 0.4); 
+            font-weight: 700;
+        }
+        
+        .input-group { margin-bottom: 15px; width: 100%; text-align: left; }
+        .input-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+
+        /* --- Screen 2: Dashboard --- */
+        .dash-header { padding: 30px 20px 20px; background: white; border-bottom-left-radius: 25px; border-bottom-right-radius: 25px; }
+        .user-welcome { display: flex; justify-content: space-between; align-items: center; }
+        .avatar { width: 40px; height: 40px; background: var(--gray); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;}
+        
+        .main-action {
+            margin: 20px; height: 140px;
+            background: linear-gradient(135deg, var(--primary) 0%, #264653 100%);
+            border-radius: 20px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; color: white;
+            box-shadow: 0 10px 20px rgba(42, 157, 143, 0.3); cursor: pointer;
+        }
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 20px; }
+        .card { background: white; padding: 20px; border-radius: 16px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03); cursor: pointer; }
+        .card i { font-size: 24px; color: var(--primary); margin-bottom: 10px; }
+
+        /* --- Screen 3: Locations List --- */
+        .header-nav { display: flex; align-items: center; padding: 20px; background: white; border-bottom: 1px solid #eee; }
+        .back-btn { border: none; background: transparent; font-size: 18px; margin-right: 15px; cursor: pointer; color: var(--dark); }
+        .location-list { padding: 20px; }
+        .location-card { background: white; border-radius: 15px; overflow: hidden; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer; }
+        .loc-img { height: 120px; background-size: cover; background-position: center; position: relative; }
+        .loc-tag { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6); color: white; padding: 4px 8px; border-radius: 4px; font-size: 10px; text-transform: uppercase; }
+        .loc-info { padding: 15px; }
+
+        /* --- Screen 4: Detail (Tabs) --- */
+        .hero-image { height: 200px; background-size: cover; background-position: center; position: relative; }
+        .hero-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.8)); padding: 20px; color: white; }
+        .tabs-header { display: flex; background: white; border-bottom: 1px solid #eee; }
+        .tab-btn { flex: 1; padding: 15px; background: transparent; border: none; font-weight: 600; color: #999; border-bottom: 3px solid transparent; cursor: pointer; }
+        .tab-btn.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+        .tab-content { padding: 20px; display: none; padding-bottom: 100px; }
+        .tab-content.active { display: block; }
+        .routes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .route-item { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .route-img { height: 100px; background-size: cover; }
+        .fixed-footer { position: absolute; bottom: 0; width: 100%; padding: 20px; background: white; border-top: 1px solid #eee; z-index: 10; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); }
+
+        /* --- Screen 5: Climbing Interface (Smart AI) --- */
+        #climb-screen { background: #000; color: white; }
+        
+        .climb-media-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            background: #111;
+        }
+        
+        /* The Media (Image/Video) */
+        #active-media, #active-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        #active-video { display: none; }
+
+        /* The Overlay for Questions */
+        #question-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #222;
+            z-index: 20;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .overlay-content { width: 100%; animation: popIn 0.3s; }
+
+        /* Feedback Buttons */
+        .feedback-btn {
+            width: 100%; margin-bottom: 12px; padding: 18px;
+            border-radius: 15px; border: none; font-weight: 700; font-size: 16px;
+            cursor: pointer; color: white; transition: 0.2s;
+        }
+        .feedback-btn:active { transform: scale(0.98); }
+        .fb-easy { background: #2A9D8F; } /* Teal */
+        .fb-norm { background: #E9C46A; color: #222; } /* Yellow */
+        .fb-hard { background: #E76F51; } /* Red */
+        .fb-skip { background: #555; }
+        .fb-quit { background: #E76F51; }
+        .fb-cancel { background: transparent; border: 2px solid rgba(255,255,255,0.3); color: white; }
+
+        /* Top Bar */
+        .climb-header-overlay {
+            position: absolute; top: 0; left: 0; width: 100%;
+            padding: 40px 20px 20px;
+            background: linear-gradient(rgba(0,0,0,0.8), transparent);
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 30;
+        }
+        
+        .climb-bottom-controls {
+            padding: 30px 20px;
+            background: #1a1a1a;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-hint { flex: 1; background: rgba(255,255,255,0.15); color: white; }
+        .btn-giveup { flex: 1; background: var(--danger); color: white; }
+        .btn-complete { flex: 1; background: var(--primary); color: white; }
+
+        /* --- Screen 6: Workouts --- */
+        .workout-header { background: var(--primary); padding: 30px 20px; color: white; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+        .advice-card { background: #FFF3CD; border: 1px solid #FFEEBA; color: #856404; padding: 15px; border-radius: 12px; margin: 20px; cursor: pointer; display: flex; align-items: flex-start; gap: 10px; }
+        .advice-content { display: none; margin-top: 10px; font-size: 13px; line-height: 1.4; color: #555; }
+        .advice-card.open .advice-content { display: block; }
+        .difficulty-list { padding: 0 20px 20px; }
+        .diff-card { background: white; margin-bottom: 12px; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: 0.2s; }
+        .diff-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; color: var(--dark); }
+        .diff-body { display: none; padding: 0 20px 20px; background: #fdfdfd; border-top: 1px solid #eee; }
+        .diff-card.open .diff-body { display: block; }
+        .exercise-item { display: flex; gap: 10px; margin-top: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .ex-icon { width: 40px; height: 40px; background: #e0f2f1; color: var(--primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+
+        /* --- MODALS (Dashboard) --- */
+        .modal-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 100;
+            display: none; justify-content: center; align-items: center;
+        }
+        .modal-card {
+            background: white; width: 85%; padding: 25px; border-radius: 20px;
+            text-align: center; animation: popIn 0.3s; position: relative;
+        }
+        @keyframes popIn { from { transform: scale(0.8); } to { transform: scale(1); } }
+        
+        .mode-option {
+            background: #f8f9fa; padding: 15px; border-radius: 12px;
+            margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+            cursor: pointer; border: 1px solid #eee;
+        }
+
+        /* Fixed Golden Button Style */
+.btn-gold {
+    width: calc(100% - 40px); /* Adjusts to screen width minus padding */
+    margin: 10px 20px !important;
+    background: linear-gradient(135deg, #D4AF37 0%, #FFD700 50%, #B8860B 100%);
+    color: #264653 !important;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 12px;
+    padding: 15px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+    animation: pulse-gold 2s infinite;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+@keyframes pulse-gold {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+/* Premium Page Feature List */
+.premium-feature {
+    display: flex; 
+    align-items: center; 
+    gap: 15px; 
+    padding: 15px; 
+    background: white; 
+    border-radius: 12px; 
+    margin-bottom: 12px;
+    text-align: left;
+}
+.premium-feature i { color: #D4AF37; font-size: 20px; }
+
+.screen.active { 
+    display: flex !important; 
+}
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- 1️⃣ AUTH SCREEN -->
+        <section id="auth-screen" class="screen active">
+            <div class="logo-area"><img src="images/logo.jpg" style="width:60px;"></i></div>
+            
+            <h1>GeoClimb</h1>
+            <p style="margin-bottom: 20px;">Master the mountains of Georgia.</p>
+            <div class="auth-toggle">
+                <button class="toggle-btn active" onclick="toggleAuth('signin')">Sign In</button>
+                <button class="toggle-btn" onclick="toggleAuth('register')">Register</button>
+            </div>
+            <div id="signin-form">
+                <div class="input-group"><input type="email" placeholder="Email"></div>
+                <div class="input-group"><input type="password" placeholder="Password"></div>
+                <button class="btn btn-primary" onclick="goToDashboard()">Sign In</button>
+            </div>
+            <div id="register-form" style="display:none;">
+                <div class="input-group"><input type="text" placeholder="First Name"></div>
+                <div class="input-group"><input type="email" placeholder="Email"></div>
+                <div class="input-group"><input type="password" placeholder="Password"></div>
+                <button class="btn btn-primary" onclick="goToDashboard()">Register</button>
+            </div>
+        </section>
+
+        <!-- 2️⃣ DASHBOARD -->
+        <section id="dashboard-screen" class="screen">
+            <div class="dash-header">
+                <div class="user-welcome" onclick="openProfile()">
+    <!-- leave the content inside as it is -->
+</div>
+            </div>
+            <div class="main-action" onclick="openStartModal()">
+                <i class="fa-solid fa-hand-rock"></i>
+                <span>Start Climbing</span>
+            </div>
+            <div class="grid-menu">
+                <div class="card" onclick="goToLocations()"><i class="fa-solid fa-map-location-dot"></i><h3>Locations</h3></div>
+                <div class="card" onclick="showScreen('workout-screen')"><i class="fa-solid fa-dumbbell"></i><h3>Workouts</h3></div>
+                <div class="card"><i class="fa-solid fa-users"></i><h3>Partner</h3></div>
+                <div class="card" onclick="openProfile()"><i class="fa-solid fa-chart-line"></i><h3>Stats</h3></div>
+            <!-- ... existing grid menu code ... -->
+            </div> 
+
+            <!-- PASTE THE GOLDEN BUTTON HERE -->
+            <button class="btn-gold" onclick="showScreen('premium-screen')">
+                <i class="fa-solid fa-crown"></i> Upgrade to Premium
+            </button>
+
+        </section> <!-- This closes the dashboard screen -->
+
+        <!-- 3️⃣ LOCATIONS LIST (RESTORED BOTANICAL GARDEN) -->
+        <section id="locations-screen" class="screen">
+            <div class="header-nav">
+                <button class="back-btn" onclick="showScreen('dashboard-screen')"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Select Location</h2>
+            </div>
+            <div class="location-list">
+                <!-- Indoor -->
+                <div class="location-card" onclick="showScreen('detail-screen')">
+                    <div class="loc-img" style="background-image: url('https://images.unsplash.com/photo-1564769662533-4f00a87b4056?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80')">
+                        <span class="loc-tag">Indoor</span>
+                    </div>
+                    <div class="loc-info">
+                        <h3>Tbilisi Climbing Gym</h3>
+                        <p style="font-size:12px; color:#888;">Saburtalo • Open Now</p>
+                    </div>
+                </div>
+                <!-- Outdoor (RESTORED) -->
+                <div class="location-card" onclick="showScreen('detail-screen-garden')">
+                    <div class="loc-img" style="background-image: url('images/garden.jpg')">
+                        <span class="loc-tag" style="background: #E76F51;">Outdoor</span>
+                    </div>
+                    <div class="loc-info">
+                        <h3>Botanical Garden Wall</h3>
+                        <p style="font-size:12px; color:#888;">Old Tbilisi • Natural Rock</p>
+                    </div>
+                </div>
+                <!-- S.K. Lucky Card -->
+<div class="location-card" onclick="showScreen('detail-screen-sklucky')">
+    <div class="loc-img" style="background-image: url('images/sklucky.jpg')">
+        <span class="loc-tag" style="background: #2A9D8F;">Indoor</span>
+    </div>
+    <div class="loc-info">
+        <h3>S.K.Lucky</h3>
+        <p style="font-size:12px; color:#888;">Saburtalo • Lead & Boulder</p>
+    </div>
+</div>
+                <!-- Indoor -->
+                <div class="location-card" onclick="showScreen('detail-screen-batumi')">
+                    <div class="loc-img" style="background-image: url('images/batumi.jpg')">
+                        <span class="loc-tag">Indoor</span>
+                    </div>
+                    <div class="loc-info">
+                        <h3>GO-UP</h3>
+                        <p style="font-size:12px; color:#888;">Batumi • Open Now</p>
+                    </div>
+                </div>
+                <!-- Indoor -->
+                <div class="location-card" onclick="showScreen('detail-screen-kutaisi')">
+                    <div class="loc-img" style="background-image: url('images/kutaisi.jpg')">
+                        <span class="loc-tag">Indoor</span>
+                    </div>
+                    <div class="loc-info">
+                        <h3>Kutaisi Climbing</h3>
+                        <p style="font-size:12px; color:#888;">Kutaisi • Open Now</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4️⃣ DETAILS SCREEN -->
+        <!-- 4️⃣-A GYM DETAIL SCREEN -->
+        <section id="detail-screen" class="screen">
+            <div class="hero-image" style="background-image: url('images/gym.jpg')">
+                <button class="back-btn" style="color: white; margin: 20px;" onclick="showScreen('locations-screen')"><i class="fa-solid fa-arrow-left"></i></button>
+                <div class="hero-overlay">
+                    <h1>Tbilisi Climbing Gym</h1>
+                </div>
+            </div>
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab('info')">Info</button>
+                <button class="tab-btn" onclick="switchTab('routes')">Routes</button>
+            </div>
+            
+            <div id="tab-info" class="tab-content active">
+                <p>Top rated gym in Tbilisi.</p>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong><i class="fa-regular fa-clock"></i> Hours:</strong> 09:00 - 23:00
+                </div>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong><i class="fa-regular fa-clock"></i> Crowded:</strong> 17:00 - 20:30
+                </div>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong>Location:</strong> 82 Ilia Chavchavadze Avenue
+                </div>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong>Contact:</strong> +995555042299
+                </div>
+            </div>
+
+            <div id="tab-routes" class="tab-content">
+                <div class="routes-grid">
+                    <div class="route-item">
+                        <div class="route-img" style="background-image: url('https://images.unsplash.com/photo-1522163182402-834f871fd851?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80')"></div>
+                        <div style="padding:10px;">V3 • Easy</div>
+                    </div>
+                    <div class="route-item">
+                        <div class="route-img" style="background-image: url('https://images.unsplash.com/photo-1564769662533-4f00a87b4056?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80')"></div>
+                        <div style="padding:10px;">V5 • Medium</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fixed-footer">
+                <button class="btn btn-yellow" onclick="startClimbingSession()">Start Session</button>
+            </div>
+        </section>
+
+        <!-- 4️⃣-B BOTANICAL GARDEN DETAIL SCREEN -->
+        <section id="detail-screen-garden" class="screen">
+            <div class="hero-image" style="background-image: url('images/garden.jpg')">
+                <button class="back-btn" style="color: white; margin: 20px;" onclick="showScreen('locations-screen')">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="hero-overlay">
+                    <h1>Botanical Garden Wall</h1>
+                </div>
+            </div>
+
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab('garden-info')">Info</button>
+                <button class="tab-btn" onclick="switchTab('garden-routes')">Routes</button>
+            </div>
+            
+            <div id="tab-garden-info" class="tab-content active">
+                <p>Beautiful outdoor climbing on natural rock in the heart of Old Tbilisi.</p>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong><i class="fa-regular fa-clock"></i> Season:</strong> May - October
+                </div>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong><i class="fa-solid fa-cloud-sun"></i> Condition:</strong> Dry Rock Only
+                </div>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong>Type:</strong> Sport Climbing / Bouldering
+                </div>
+            </div>
+
+            <div id="tab-garden-routes" class="tab-content">
+                <div style="text-align: center; padding: 40px 20px; color: #888;">
+                    <i class="fa-solid fa-route" style="font-size: 40px; margin-bottom: 15px; color: #ddd;"></i>
+                    <h3>No exercises yet</h3>
+                    <p>Routes for this location are currently being mapped.</p>
+                </div>
+            </div>
+
+            <div class="fixed-footer">
+                <button class="btn btn-yellow" onclick="startClimbingSession()">Start Session</button>
+            </div>
+        </section> 
+
+        <!-- 4️⃣-C S.K.LUCKY DETAIL SCREEN -->
+        <section id="detail-screen-sklucky" class="screen">
+            <div class="hero-image" style="background-image: url('images/sklucky.jpg')">
+                <button class="back-btn" style="color: white; margin: 20px;" onclick="showScreen('locations-screen')">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="hero-overlay">
+                    <h1>S.K.Lucky</h1>
+                </div>
+            </div>
+
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab('sklucky-info')">Info</button>
+                <button class="tab-btn" onclick="switchTab('sklucky-routes')">Routes</button>
+            </div>
+            
+            <div id="tab-sklucky-info" class="tab-content active">
+                <p>The biggest climbing gym in the Caucasus region.</p>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong><i class="fa-regular fa-clock"></i> Hours:</strong> 08:00 - 23:00
+                </div>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong><i class="fa-regular fa-clock"></i> Most Crowded:</strong> 19:00 - 21:00
+                </div>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong>Location:</strong> 6 University Street, Tbilisi
+                </div>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong>Type:</strong> Lead / Top-Rope / Speed / Boulder
+                </div>
+            </div>
+
+            <div id="tab-sklucky-routes" class="tab-content">
+                <div style="text-align: center; padding: 40px 20px; color: #888;">
+                    <i class="fa-solid fa-route" style="font-size: 40px; margin-bottom: 15px; color: #ddd;"></i>
+                    <h3>No exercises yet</h3>
+                    <p>Routes for S.K.Lucky are coming soon.</p>
+                </div>
+            </div>
+
+            <div class="fixed-footer">
+                <button class="btn btn-yellow" onclick="startClimbingSession()">Start Session</button>
+            </div>
+        </section>
+
+        <!-- 4️⃣-D BATUMI DETAIL SCREEN -->
+        <section id="detail-screen-batumi" class="screen">
+            <div class="hero-image" style="background-image: url('images/batumi.jpg')">
+                <button class="back-btn" style="color: white; margin: 20px;" onclick="showScreen('locations-screen')">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="hero-overlay">
+                    <h1>GO-UP Batumi</h1>
+                </div>
+            </div>
+
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab('batumi-info')">Info</button>
+                <button class="tab-btn" onclick="switchTab('batumi-routes')">Routes</button>
+            </div>
+            
+            <div id="tab-batumi-info" class="tab-content active">
+                <p>The premier climbing destination on the Black Sea coast.</p>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong><i class="fa-regular fa-clock"></i> Hours:</strong> 10:00 - 22:00
+                </div>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong>Location:</strong> Batumi Boulevard
+                </div>
+            </div>
+
+            <div id="tab-batumi-routes" class="tab-content">
+                <div style="text-align: center; padding: 40px 20px; color: #888;">
+                    <i class="fa-solid fa-route" style="font-size: 40px; margin-bottom: 15px; color: #ddd;"></i>
+                    <h3>No exercises yet</h3>
+                    <p>Mapping routes for Batumi...</p>
+                </div>
+            </div>
+
+            <div class="fixed-footer">
+                <button class="btn btn-yellow" onclick="startClimbingSession()">Start Session</button>
+            </div>
+        </section>
+
+        <!-- 4️⃣-E KUTAISI DETAIL SCREEN -->
+        <section id="detail-screen-kutaisi" class="screen">
+            <div class="hero-image" style="background-image: url('images/kutaisi.jpg')">
+                <button class="back-btn" style="color: white; margin: 20px;" onclick="showScreen('locations-screen')">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="hero-overlay">
+                    <h1>Kutaisi Climbing</h1>
+                </div>
+            </div>
+
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab('kutaisi-info')">Info</button>
+                <button class="tab-btn" onclick="switchTab('kutaisi-routes')">Routes</button>
+            </div>
+            
+            <div id="tab-kutaisi-info" class="tab-content active">
+                <p>A cozy climbing community in the heart of Imereti.</p>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong><i class="fa-regular fa-clock"></i> Hours:</strong> 12:00 - 21:00
+                </div>
+                <div style="margin-top:15px; padding:10px; background:#f0f0f0; border-radius:8px;">
+                    <strong>Location:</strong> Kutaisi Center
+                </div>
+            </div>
+
+            <div id="tab-kutaisi-routes" class="tab-content">
+                <div style="text-align: center; padding: 40px 20px; color: #888;">
+                    <i class="fa-solid fa-route" style="font-size: 40px; margin-bottom: 15px; color: #ddd;"></i>
+                    <h3>No exercises yet</h3>
+                    <p>Mapping routes for Kutaisi...</p>
+                </div>
+            </div>
+
+            <div class="fixed-footer">
+                <button class="btn btn-yellow" onclick="startClimbingSession()">Start Session</button>
+            </div>
+        </section>
+
+        <!-- 5️⃣ CLIMBING INTERFACE (Smart AI Logic) -->
+        <section id="climb-screen" class="screen">
+            <!-- Custom X Button -->
+            <div class="climb-header-overlay">
+                <button onclick="showQuitScreen()" style="background:none; border:none; color:white; font-size: 20px;"><i class="fa-solid fa-xmark"></i></button>
+                <span style="font-weight: 700; font-size: 18px;" id="route-title">Route V3</span>
+                <span></span>
+            </div>
+            
+            <div class="climb-media-container">
+                <!-- Media -->
+                <img id="active-media" src="" alt="Wall">
+                <video id="active-video" src="" loop autoplay muted playsinline></video>
+
+                <!-- UNIVERSAL QUESTION OVERLAY -->
+                <div id="question-overlay">
+                    <div class="overlay-content">
+                        <h2 id="q-title" style="color: white; margin-bottom: 10px;"></h2>
+                        <p id="q-subtitle" style="color: #ccc; margin-bottom: 25px;"></p>
+                        <div id="q-buttons" style="width: 100%;">
+                            <!-- Buttons injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="climb-bottom-controls">
+                <button id="hint-btn" class="btn btn-hint" onclick="toggleHint()"><i class="fa-solid fa-lightbulb"></i> Hint</button>
+                <button class="btn btn-complete" onclick="recordClimb()">Completed <i class="fa-solid fa-check"></i></button>
+            </div>
+        </section>
+
+        <!-- 6️⃣ WORKOUTS SCREEN -->
+        <section id="workout-screen" class="screen">
+            <div class="workout-header">
+                <button class="back-btn" style="color: white; border-color: rgba(255,255,255,0.3);" onclick="goToDashboard()">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <h2 style="color: white; margin-top: 10px;">Training Plans</h2>
+            </div>
+            <div class="advice-card" onclick="toggleAdvice(this)">
+                <i class="fa-solid fa-circle-info"></i>
+                <div style="width: 100%;">
+                    <strong>Is this your first time?</strong>
+                    <div class="advice-content">Please try out VB exercises first. Progress takes time!</div>
+                </div>
+            </div>
+            <div class="difficulty-list">
+                <div class="diff-card">
+                    <div class="diff-header" onclick="toggleDifficulty(this)"><span>VB - Beginner</span><i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="diff-body">
+                        <div class="exercise-item"><div class="ex-icon"><i class="fa-solid fa-person-walking"></i></div><div><strong>Warm-up</strong><p style="font-size: 11px;">5 mins</p></div></div>
+                        <div class="exercise-item"><div class="ex-icon"><i class="fa-solid fa-trophy"></i></div><div><strong>10 Push-Ups</strong><p style="font-size: 11px;">Focus on placement</p></div></div>
+                        <div class="exercise-item"><div class="ex-icon"><i class="fa-solid fa-person-walking"></i></div><div><strong>Jumping Jacks</strong><p style="font-size: 11px;">3 mins 3 times</p></div></div>
+                    </div>
+                </div>
+                <div class="diff-card">
+                    <div class="diff-header" onclick="toggleDifficulty(this)"><span>V0-V2 - Novice</span><i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="diff-body">
+                        <div class="exercise-item"><div class="ex-icon"><i class="fa-solid fa-shoe-prints"></i></div><div><strong>Silent Feet</strong><p style="font-size: 11px;">Focus on placement</p></div></div>
+                        <div class="exercise-item"><div class="ex-icon"><i class="fa-solid fa-trophy"></i></div><div><strong>20 Push-Ups</strong><p style="font-size: 11px;">Focus on placement</p></div></div>
+                    </div>
+                </div>
+                <div class="diff-card">
+                    <div class="diff-header" onclick="toggleDifficulty(this)"><span>V3-V6 - Intermediate</span><i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="diff-body">
+                        <div class="exercise-item"><div class="ex-icon"><i class="fa-solid fa-trophy"></i></div><div><strong>100 Push-Ups</strong><p style="font-size: 11px;">Focus on placement</p></div></div>
+                    </div>
+                </div>
+                <div class="diff-card">
+                    <div class="diff-header" onclick="toggleDifficulty(this)"><span>V7-V10 - Advanced</span><i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="diff-body">
+                        <div class="exercise-item"><div class="ex-icon"><i class="fa-solid fa-trophy"></i></div><div><strong>200 Push-Ups</strong><p style="font-size: 11px;">Focus on placement</p></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 👑 PREMIUM ADVANTAGES SCREEN -->
+<section id="premium-screen" class="screen">
+    <div style="padding: 40px 20px 20px; text-align: center; position: relative; background: white;">
+        <!-- Close Button -->
+        <button onclick="showScreen('dashboard-screen')" style="position: absolute; left: 20px; top: 40px; border: none; background: none; font-size: 20px; cursor: pointer; color: var(--dark);">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        
+        <i class="fa-solid fa-crown" style="font-size: 50px; color: #D4AF37; margin-bottom: 15px; margin-top: 20px; display: block;"></i>
+        <h1>GeoClimb Pro</h1>
+        <p>Master the rocks with zero limits.</p>
+    </div>
+
+    <div style="padding: 20px; flex: 1;">
+        <div class="premium-feature">
+            <i class="fa-solid fa-infinity"></i>
+            <div>
+                <h3>Unlimited Freestyle</h3>
+                <p>Access any wall anytime.</p>
+            </div>
+        </div>
+        <div class="premium-feature">
+            <i class="fa-solid fa-gamepad"></i>
+            <div>
+                <h3>Specialized Games</h3>
+                <p>Timed ascents & precision challenges.</p>
+            </div>
+        </div>
+        <div class="premium-feature">
+            <i class="fa-solid fa-layer-group"></i>
+            <div>
+                <h3>Wider Range of Tracks</h3>
+                <p>100+ exclusive indoor & outdoor routes.</p>
+            </div>
+        </div>
+    </div>
+
+    <div style="padding: 30px 20px; background: white; border-top: 1px solid #eee;">
+        <button class="btn-gold" style="width: 100%; margin: 0 !important;">Start 7-Day Free Trial</button>
+        <p style="text-align: center; font-size: 11px; margin-top: 10px; color: #888;">Only $9.99/mo after. Cancel anytime.</p>
+    </div>
+</section>
+
+        
+        <!-- MODAL: Choose Mode -->
+        <div id="modal-overlay" class="modal-overlay" onclick="closeStartModal(event)">
+            <div class="modal-card">
+                <h2 style="margin-bottom: 20px;">Choose Mode</h2>
+                <div class="mode-option" onclick="selectMode('location')">
+                    <div class="mode-left"><i class="fa-solid fa-map-pin" style="color: var(--primary);"></i><span>Select Location</span></div><i class="fa-solid fa-chevron-right"></i>
+                </div>
+                <div class="mode-option" onclick="selectMode('freestyle')">
+                    <div class="mode-left"><i class="fa-solid fa-crown" style="color: var(--accent);"></i><span>Freestyle Mode</span></div><i class="fa-solid fa-lock"></i>
+                </div>
+            </div>
+        </div>
+    <!-- 7️⃣ PROFILE SCREEN (New Section) -->
+<section id="profile-screen" class="screen">
+    <div class="header-nav" style="background: var(--primary); color: white; border: none;">
+        <button class="back-btn" style="color: white;" onclick="goToDashboard()">
+            <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <h2>My Profile</h2>
+    </div>
+
+    <!-- User Info Area -->
+    <div style="text-align: center; padding: 30px 20px; background: white; margin-bottom: 15px;">
+        <div style="width: 80px; height: 80px; background: var(--dark); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 30px;">
+            <i class="fa-solid fa-user"></i>
+        </div>
+        <h2 id="display-name">Guest User</h2>
+        <p id="display-email" style="color: #888;">No email connected</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <h3 style="padding: 0 20px; margin-bottom: 15px;">Career Stats</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 20px;">
+        
+        <!-- Stat 1: Sessions -->
+        <div class="card" style="padding: 15px;">
+            <i class="fa-solid fa-stopwatch" style="color: var(--accent);"></i>
+            <h2 id="display-sessions">0</h2>
+            <p>Sessions</p>
+        </div>
+
+        <!-- Stat 2: Climbs -->
+        <div class="card" style="padding: 15px;">
+            <i class="fa-solid fa-mountain" style="color: var(--primary);"></i>
+            <h2 id="display-climbs">0</h2>
+            <p>Climbs Sent</p>
+        </div>
+
+        <!-- Improvised Stat: Calories (Calculated logic) -->
+        <div class="card" style="padding: 15px;">
+            <i class="fa-solid fa-fire" style="color: var(--danger);"></i>
+            <h2 id="display-calories">0</h2>
+            <p>Kcal Burned</p>
+        </div>
+        
+        <!-- Improvised Stat: Rank -->
+        <div class="card" style="padding: 15px;">
+            <i class="fa-solid fa-trophy" style="color: #D4AF37;"></i>
+            <h3 style="margin-top: 5px;">Novice</h3>
+            <p>Current Rank</p>
+        </div>
+    </div>
+</section>
+    </div>
+
+    
+
+    <script>
+       // --- 1. GLOBAL STATS VARIABLES (Must be at the top!) ---
+    let userName = "Alex"; 
+    let userEmail = "alex@geoclimb.com"; 
+    let totalSessions = 0;
+    let totalClimbs = 0;
+    
+    // --- 2. NAVIGATION & UI ---
+    function showScreen(screenId) {
+        // 1. Hide all screens
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        
+        // 2. Show the target screen
+        const target = document.getElementById(screenId);
+        if (target) {
+            target.classList.add('active');
+
+            // --- THE FIX: AUTO-RESET TABS TO "INFO" ---
+            // This code runs every time you open a screen.
+            // It finds the tabs and forces the first one (Info) to be visible.
+            const firstTabBtn = target.querySelector('.tab-btn');
+            const firstTabContent = target.querySelector('.tab-content');
+            
+            if (firstTabBtn && firstTabContent) {
+                // First, turn off ALL tabs in this specific screen to start fresh
+                target.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                target.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Then, turn the first one (Info) back ON
+                firstTabBtn.classList.add('active');
+                firstTabContent.classList.add('active');
+            }
+        } else {
+            console.error("Screen not found:", screenId);
+        }
+    }
+
+    function toggleAuth(type) {
+        const s = document.getElementById('signin-form');
+        const r = document.getElementById('register-form');
+        const btns = document.querySelectorAll('.toggle-btn');
+        if(type === 'signin') { 
+            s.style.display='block'; r.style.display='none'; 
+            btns[0].classList.add('active'); btns[1].classList.remove('active');
+        } else { 
+            s.style.display='none'; r.style.display='block'; 
+            btns[0].classList.remove('active'); btns[1].classList.add('active');
+        }
+    }
+
+    // --- FIXED GO TO DASHBOARD FUNCTION ---
+    function goToDashboard() {
+        // Try to get values from the Register form inputs
+        // [0] is Name, [1] is Email, [2] is Password
+        const registerInputs = document.querySelectorAll('#register-form input');
+        
+        // Safety Check: Only update name if the input actually exists and isn't empty
+        if(registerInputs.length > 0 && registerInputs[0].value !== "") {
+            userName = registerInputs[0].value;
+        }
+        
+        if(registerInputs.length > 1 && registerInputs[1].value !== "") {
+            userEmail = registerInputs[1].value;
+        }
+
+        // Update the dashboard greeting
+        const welcomeMsg = document.querySelector('.user-welcome h2');
+        if (welcomeMsg) welcomeMsg.innerText = userName;
+
+        // Actually switch the screen
+        showScreen('dashboard-screen');
+    }
+
+    function goToLocations() { showScreen('locations-screen'); }
+
+    function openStartModal() { document.getElementById('modal-overlay').style.display = 'flex'; }
+    function closeStartModal(e) { if (e.target.id === 'modal-overlay') document.getElementById('modal-overlay').style.display = 'none'; }
+    
+    function selectMode(mode) {
+        document.getElementById('modal-overlay').style.display = 'none';
+        if (mode === 'location') goToLocations();
+        else alert("👑 Premium Feature: Freestyle Mode locked.");
+    }
+
+    function switchTab(name) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('tab-' + name).classList.add('active');
+    }
+
+    function toggleAdvice(e) { e.classList.toggle('open'); }
+    function toggleDifficulty(e) { 
+        const p = e.parentElement;
+        document.querySelectorAll('.diff-card').forEach(c => c !== p && c.classList.remove('open'));
+        p.classList.toggle('open');
+    }
+
+    // --- 3. PROFILE LOGIC ---
+    function openProfile() {
+        // Update HTML elements with the variables
+        document.getElementById('display-name').innerText = userName;
+        document.getElementById('display-email').innerText = userEmail;
+        document.getElementById('display-sessions').innerText = totalSessions;
+        document.getElementById('display-climbs').innerText = totalClimbs;
+        
+        // Calculate calories (Example: 15 per climb)
+        document.getElementById('display-calories').innerText = totalClimbs * 15;
+
+        showScreen('profile-screen');
+    }
+
+    // --- 4. SMART CLIMBING LOGIC ---
+    const routePool = [
+        { level: 1, title: "V1 - The Ladder", img: "images/easier.jpg", hint: "images/easierhint.jpg", type: "image" },
+        { level: 2, title: "V2 - High Step", img: "images/easy.jpg", hint: "images/easyhint.jpg", type: "image" },
+        { level: 3, title: "V3 - The Slab", img: "images/mediumhint.jpg", hint: "images/medium.jpg", type: "image" },
+        { level: 4, title: "V4 - The Cave", img: "images/hard.jpg", hint: "images/hardhint.jpg", type: "image" },
+        { level: 5, title: "V5 - Outdoor Crux", img: "images/harder.jpg", hint: "images/harderhint.jpg", type: "image" }
+    ];
+
+    let currentLevel = 3; 
+    let isHintActive = false;
+
+    function startClimbingSession() {
+        // --- COUNT SESSION STAT HERE ---
+        totalSessions++; 
+
+        currentLevel = 3; 
+        showScreen('climb-screen');
+        setTimeout(() => { loadLevel(currentLevel); }, 50);
+    }
+
+    function loadLevel(level) {
+        const safeLevel = Math.max(1, Math.min(5, level)); 
+        const route = routePool[safeLevel - 1]; 
+        
+        isHintActive = false;
+        document.getElementById('question-overlay').style.display = 'none';
+
+        document.getElementById('route-title').innerText = route.title;
+        
+        const hintBtn = document.getElementById('hint-btn');
+        hintBtn.innerHTML = '<i class="fa-solid fa-lightbulb"></i> Hint';
+        hintBtn.classList.remove('btn-giveup');
+        hintBtn.classList.add('btn-hint');
+        hintBtn.style.background = "rgba(255,255,255,0.15)";
+
+        const img = document.getElementById('active-media');
+        const vid = document.getElementById('active-video');
+        img.style.display = 'block';
+        vid.style.display = 'none';
+        vid.pause();
+        img.src = route.img;
+        
+        window.currentRouteData = route;
+    }
+
+    function toggleHint() {
+        const hintBtn = document.getElementById('hint-btn');
+        const img = document.getElementById('active-media');
+        const vid = document.getElementById('active-video');
+        const route = window.currentRouteData;
+
+        if (!isHintActive) {
+            isHintActive = true;
+            hintBtn.innerHTML = 'Give Up?';
+            hintBtn.classList.add('btn-giveup');
+            hintBtn.classList.remove('btn-hint');
+            hintBtn.style.background = "var(--danger)";
+
+            if (route.type === 'video') {
+                img.style.display = 'none';
+                vid.style.display = 'block';
+                vid.src = route.hint;
+                vid.play();
+            } else {
+                img.src = route.hint;
+            }
+        } else {
+            showGiveUpScreen();
+        }
+    }
+
+    // --- OVERLAY SYSTEM ---
+
+    function showQuitScreen() {
+        setOverlay(
+            "Quit Session?", 
+            "Your progress will be lost.",
+            `
+            <button class="feedback-btn fb-quit" onclick="showScreen('detail-screen')">Quit Session</button>
+            <button class="feedback-btn fb-cancel" onclick="closeOverlay()">Continue Climbing</button>
+            `
+        );
+    }
+
+    function showGiveUpScreen() {
+        setOverlay(
+            "Give Up?", 
+            "Do you want to skip this route?",
+            `
+            <button class="feedback-btn fb-skip" onclick="adjustDifficulty('skip')">Skip Route</button>
+            <button class="feedback-btn fb-cancel" onclick="closeOverlay()">Keep Trying</button>
+            `
+        );
+    }
+
+    // --- COUNT CLIMB STAT HERE ---
+    function recordClimb() {
+        totalClimbs++; // Increment stat
+        showFeedbackScreen(); // Show normal feedback screen
+    }
+
+    function showFeedbackScreen() {
+        setOverlay(
+            "Route Completed!", 
+            "How difficult was it for you?",
+            `
+            <button class="feedback-btn fb-easy" onclick="adjustDifficulty('easy')">🟢 Easy (Too soft)</button>
+            <button class="feedback-btn fb-norm" onclick="adjustDifficulty('normal')">🟡 Normal (Good)</button>
+            <button class="feedback-btn fb-hard" onclick="adjustDifficulty('hard')">🔴 Hard (Limit)</button>
+            `
+        );
+    }
+
+    function setOverlay(title, subtitle, buttons) {
+        document.getElementById('q-title').innerText = title;
+        document.getElementById('q-subtitle').innerText = subtitle;
+        document.getElementById('q-buttons').innerHTML = buttons;
+        document.getElementById('question-overlay').style.display = 'flex';
+    }
+
+    function closeOverlay() {
+        document.getElementById('question-overlay').style.display = 'none';
+    }
+
+    function adjustDifficulty(feedback) {
+        if (feedback === 'easy') {
+            currentLevel++; 
+        } else if (feedback === 'hard') {
+            currentLevel--; 
+        } else if (feedback === 'normal') {
+            if(currentLevel < 5) currentLevel++; 
+        } else if (feedback === 'skip') {
+            if(currentLevel > 2) currentLevel-= 2;   
+        }
+        
+        if(currentLevel > 5) currentLevel = 5;
+        if(currentLevel < 1) currentLevel = 1;
+
+        loadLevel(currentLevel);
+    }
+    </script>
+</body>
+</html>
